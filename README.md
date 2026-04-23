@@ -4,26 +4,26 @@
 
 # video-use
 
-Introducing **video-use** — edit videos with Claude Code. 100% open source.
+Introducing **video-use** — a powerful, AI-native video editing framework designed for Claude Code and other LLM agents. 100% open source.
 
-Drop raw footage in a folder, chat with Claude Code, get `final.mp4` back. Works for any content — talking heads, montages, tutorials, travel, interviews — without presets or menus.
+Drop raw footage in a folder, chat with your agent, and get a professional `final.mp4` back. Whether it's talking heads, montages, tutorials, travel vlogs, or interviews, **video-use** handles the heavy lifting without complex presets or menus.
 
 ## What it does
 
-- **Cuts out filler words** (`umm`, `uh`, false starts) and dead space between takes
-- **Auto color grades** every segment (warm cinematic, neutral punch, or any custom ffmpeg chain)
-- **30ms audio fades** at every cut so you never hear a pop
-- **Burns subtitles** in your style — 2-word UPPERCASE chunks by default, fully customizable
-- **Generates animation overlays** via [Manim](https://www.manim.community/), [Remotion](https://www.remotion.dev/), or PIL — spawned in parallel sub-agents, one per animation
-- **Self-evaluates the rendered output** at every cut boundary before showing you anything
-- **Persists session memory** in `project.md` so next week's session picks up where you left off
+- **Smart Cutting:** Automatically removes filler words (`umm`, `uh`, false starts) and dead space using precise word-level transcripts.
+- **Cinematic Color Grading:** Applies professional color grades (cinematic, punchy, or custom ffmpeg chains) to every segment for a consistent, high-quality look.
+- **Seamless Audio:** Implements 30ms audio fades at every cut to eliminate pops and clicks, ensuring smooth transitions.
+- **Dynamic Subtitles:** Burns in customizable subtitles — 2-word UPPERCASE chunks by default, styled to your preference.
+- **AI Animations:** Generates complex overlays using [Manim](https://www.manim.community/), [Remotion](https://www.remotion.dev/), or PIL, orchestrated by parallel sub-agents.
+- **Visual Verification:** Self-evaluates rendered output at cut boundaries using visual composites before finalizing.
+- **Session Continuity:** Persists editing progress in `project.md`, allowing you to resume complex edits across different sessions.
 
 ## Setup prompt
 
-Paste into Claude Code, Codex, Hermes, Openclaw, or any agent with shell access:
+Paste into Claude Code, Codex, Hermes, or any agent with shell access:
 
 ```text
-Set up https://github.com/browser-use/video-use for me.
+Set up https://github.com/samir20-23/video-use for me.
 
 Read install.md first to install this repo, wire up ffmpeg, register the skill with whichever agent you're running under, and set up the ElevenLabs API key — ask me to paste it when you need it. Then read SKILL.md for daily usage, and always read helpers/ because that's where the editing scripts live. After install, don't transcribe anything on your own — just tell me it's ready and wait for me to drop footage into a folder.
 ```
@@ -49,9 +49,8 @@ If you'd rather do it by hand:
 
 ```bash
 # 1. Clone and symlink into your agent's skills directory
-git clone https://github.com/browser-use/video-use ~/Developer/video-use
+git clone https://github.com/samir20-23/video-use ~/Developer/video-use
 ln -sfn ~/Developer/video-use ~/.claude/skills/video-use        # Claude Code
-# ln -sfn ~/Developer/video-use ~/.codex/skills/video-use       # Codex
 
 # 2. Install deps
 cd ~/Developer/video-use
@@ -85,7 +84,7 @@ The LLM never watches the video. It **reads** it — through two layers that tog
 > Naive approach: 30,000 frames × 1,500 tokens = **45M tokens of noise**.
 > Video Use: **12KB text + a handful of PNGs**.
 
-Same idea as browser-use giving an LLM a structured DOM instead of a screenshot — but for video.
+By providing a structured view of the video data, **video-use** enables LLMs to make high-fidelity editing decisions without the overhead of processing raw video frames.
 
 ## Pipeline
 
@@ -95,7 +94,7 @@ Transcribe ──> Pack ──> LLM Reasons ──> EDL ──> Render ──> S
                                                               └─ issue? fix + re-render (max 3)
 ```
 
-The self-eval loop runs `timeline_view` on the _rendered output_ at every cut boundary — catches visual jumps, audio pops, hidden subtitles. You see the preview only after it passes.
+The self-eval loop runs `timeline_view` on the _rendered output_ at every cut boundary — catches visual jumps, audio pops, and hidden subtitles. You see the preview only after it passes validation.
 
 ## Design principles
 
